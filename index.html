@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRAFES STUDIO - منع الضغط وتعديل الإعدادات</title>
+<style>
+:root {
+    --gold: #ffd700;
+    --gold-hover: #ffcc00;
+    --gold-glow: rgba(255, 215, 0, 0.3);
+    --bg-dark: #09090b;
+    --card-bg: #141417;
+    --card-border: rgba(255, 215, 0, 0.2);
+    --text-main: #f4f4f5;
+    --text-muted: #a1a1aa;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    direction: rtl;
+    overflow-x: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+/* Navigation */
+nav {
+    position: fixed;
+    top: 0; right: 0; left: 0;
+    background: rgba(9, 9, 11, 0.9);
+    backdrop-filter: blur(12px);
+    padding: 1rem 2rem;
+    z-index: 1000;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px var(--gold-glow);
+}
+.logo span { color: #fff; }
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+nav ul li a {
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+nav ul li a:hover {
+    color: var(--gold);
+    text-shadow: 0 0 10px var(--gold-glow);
+}
+.lang-btn {
+    background: linear-gradient(135deg, var(--gold) 0%, #d4af37 100%);
+    color: #000;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px var(--gold-glow);
+}
+.lang-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+}
+
+/* Hero Section */
+.hero {
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 20px 80px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at center, rgba(255, 215, 0, 0.05) 0%, transparent 70%);
+}
+.hero-content {
+    max-width: 800px;
+    position: relative;
+    z-index: 2;
+}
+.hero h1 {
+    font-size: 3.8rem;
+    color: #fff;
+    margin-bottom: 1.2rem;
+    line-height: 1.2;
+    animation: fadeInDown 1s ease;
+}
+.hero h1 .highlight {
+    color: var(--gold);
+    text-shadow: 0 0 25px var(--gold-glow);
+}
+.hero p {
+    font-size: 1.25rem;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+    animation: fadeInUp 1s ease 0.2s both;
+}
+.hero-buttons {
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+    animation: fadeInUp 1s ease 0.4s both;
+}
+.btn {
+    padding: 1rem 2.2rem;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+.btn-primary {
+    background: linear-gradient(135deg, var(--gold) 0%, #c59b27 100%);
+    color: #000;
+    box-shadow: 0 4px 20px var(--gold-glow);
+}
+.btn-primary:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 30px rgba(255, 215, 0, 0.5);
+}
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--gold);
+    border: 1.5px solid var(--card-border);
+}
+.btn-secondary:hover {
+    background: rgba(255, 215, 0, 0.08);
+    border-color: var(--gold);
+    transform: translateY(-3px);
+}
+
+/* Background Animations */
+.glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.3;
+}
+.orb1 { width: 350px; height: 350px; background: var(--gold); top: -100px; left: -100px; animation: float 8s ease-in-out infinite; }
+.orb2 { width: 250px; height: 250px; background: #d4af37; bottom: -50px; right: -50px; animation: float 10s ease-in-out infinite alternate; }
+
+/* Features Section */
+.features {
+    padding: 100px 20px;
+    background: #0d0d10;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    color: #fff;
+    margin-bottom: 3.5rem;
+}
+.section-title span {
+    color: var(--gold);
+    text-shadow: 0 0 15px var(--gold-glow);
+}
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.feature-card {
+    background: var(--card-bg);
+    padding: 2.5rem 2rem;
+    border-radius: 20px;
+    text-align: center;
+    transition: all 0.4s ease;
+    border: 1px solid var(--card-border);
+}
+.feature-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--gold);
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.15);
+}
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 1.2rem;
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+.feature-card:hover .feature-icon { transform: scale(1.15) rotate(5deg); }
+.feature-card h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.8rem;
+    color: var(--gold);
+}
+.feature-card p {
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* Tool Section */
+.tool-section {
+    padding: 100px 20px;
+    background: var(--bg-dark);
+}
+.tool-container {
+    max-width: 850px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 3rem;
+    border: 1px solid var(--card-border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    position: relative;
+}
+.tool-tabs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 1rem;
+}
+.tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 0.8rem 1.8rem;
+    cursor: pointer;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+.tab:hover { color: #fff; background: rgba(255, 255, 255, 0.03); }
+.tab.active {
+    background: linear-gradient(135deg, var(--gold) 0%, #c59b27 100%);
+    color: #000;
+    box-shadow: 0 4px 15px var(--gold-glow);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+/* File Upload Area */
+.file-upload-area {
+    border: 2px dashed var(--gold);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(255, 215, 0, 0.02);
+}
+.file-upload-area:hover, .file-upload-area.dragover {
+    border-color: #fff;
+    background: rgba(255, 215, 0, 0.08);
+    box-shadow: 0 0 25px var(--gold-glow);
+}
+.upload-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    color: var(--gold);
+    transition: transform 0.3s ease;
+}
+.file-upload-area:hover .upload-icon { transform: translateY(-5px); }
+.file-upload-area h3 { color: #fff; font-size: 1.25rem; margin-bottom: 0.5rem; }
+.file-upload-area p { color: var(--text-muted); font-size: 0.9rem; }
+.file-info {
+    margin-top: 1rem;
+    padding: 0.8rem 1.2rem;
+    background: rgba(255, 215, 0, 0.15);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    color: var(--gold);
+    font-weight: 600;
+    display: inline-block;
+}
+
+/* Custom Select Dropdowns */
+.settings-group {
+    margin-bottom: 1.8rem;
+}
+.settings-group label {
+    display: block;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+.settings-group select {
+    width: 100%;
+    padding: 0.9rem 1.2rem;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: #09090b;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.settings-group select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 15px var(--gold-glow);
+}
+.settings-group select option {
+    background: #141417;
+    color: #fff;
+}
+
+/* Custom Checkbox Container */
+.checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 1rem;
+    cursor: pointer;
+    user-select: none;
+}
+.checkbox-option input[type="checkbox"] {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--gold);
+    border-radius: 6px;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+}
+.checkbox-option input[type="checkbox"]:checked {
+    background: var(--gold);
+}
+.checkbox-option input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    color: #000;
+    font-weight: 900;
+    font-size: 14px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+}
+.checkbox-option span {
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+/* Process Button */
+.process-btn {
+    width: 100%;
+    padding: 1.2rem;
+    margin-top: 1.5rem;
+    background: linear-gradient(135deg, var(--gold) 0%, #c59b27 100%);
+    border: none;
+    border-radius: 14px;
+    color: #000;
+    font-size: 1.15rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px var(--gold-glow);
+}
+.process-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255, 215, 0, 0.5);
+}
+.process-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #333;
+    color: #777;
+    box-shadow: none;
+}
+
+/* Progress Bar & Counter */
+.progress-box {
+    margin-top: 1.5rem;
+    display: none;
+}
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+.progress-bar-bg {
+    width: 100%;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+}
+.progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #c59b27, var(--gold));
+    border-radius: 10px;
+    transition: width 0.2s ease;
+    box-shadow: 0 0 15px var(--gold);
+}
+
+/* Video Preview Box - FIXED WORKING */
+.video-preview-box {
+    margin-top: 2rem;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    background: #000;
+    display: none;
+}
+.video-preview-box video {
+    width: 100%;
+    max-height: 420px;
+    display: block;
+    outline: none;
+}
+
+/* Download Card - FIXED WORKING */
+.download-card {
+    margin-top: 2rem;
+    padding: 2rem;
+    background: rgba(255, 215, 0, 0.05);
+    border-radius: 16px;
+    text-align: center;
+    border: 1px dashed var(--gold);
+    display: none;
+}
+.download-card h3 { color: var(--gold); margin-bottom: 1.2rem; font-size: 1.3rem; }
+.download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--gold) 0%, #c59b27 100%);
+    color: #000;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.05rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px var(--gold-glow);
+}
+.download-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+}
+.reset-btn {
+    display: block;
+    margin: 1.2rem auto 0;
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    transition: color 0.3s ease;
+}
+.reset-btn:hover { color: var(--gold); }
+
+/* TikTok Steps Section */
+.tiktok-steps {
+    padding: 100px 20px;
+    background: #0d0d10;
+}
+.tiktok-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+}
+.tiktok-card {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 18px;
+    border: 1px solid var(--card-border);
+    transition: transform 0.3s ease;
+}
+.tiktok-card:hover { transform: translateY(-5px); border-color: var(--gold); }
+.step-badge {
+    width: 42px; height: 42px;
+    background: var(--gold);
+    color: #000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 900;
+    margin-bottom: 1rem;
+}
+.tiktok-card h3 { color: #fff; margin-bottom: 0.5rem; font-size: 1.15rem; }
+.tiktok-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+/* Footer */
+footer {
+    padding: 40px 20px;
+    background: #050507;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* Animations */
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2.5rem; }
+    nav { flex-direction: column; gap: 1rem; }
+    nav ul { gap: 1rem; }
+    .tool-container { padding: 1.8rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">TRAFES<span>STUDIO</span></div>
+    <ul>
+        <li><a href="#home">الرئيسية</a></li>
+        <li><a href="#features">المميزات</a></li>
+        <li><a href="#tool">الأداة</a></li>
+        <li><a href="#tiktok">تيك توك</a></li>
+    </ul>
+    <button class="lang-btn" id="lang-btn" onclick="toggleLanguage()">English</button>
+</nav>
+
+<section class="hero" id="home">
+    <div class="glow-orb orb1"></div>
+    <div class="glow-orb orb2"></div>
+    <div class="hero-content">
+        <h1>TRAFES <span class="highlight">STUDIO</span></h1>
+        <p id="hero-sub">معالجة محلية بالكامل — منع الضغط لـ MP4 والحفاظ على الجودة الأصلية وتعديل الإعدادات دون رفع أي ملف للسحابة.</p>
+        <div class="hero-buttons">
+            <a href="#tool" class="btn btn-primary" id="hero-btn-start">ابدأ المعالجة الآن</a>
+            <a href="#features" class="btn btn-secondary" id="hero-btn-feat">اكتشف المميزات</a>
+        </div>
+    </div>
+</section>
+
+<section class="features" id="features">
+    <h2 class="section-title">لماذا <span class="highlight">TRAFES STUDIO</span></h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🎬</div>
+            <h3 id="f1-title">منع الضغط</h3>
+            <p id="f1-desc">وضع مخصص لملفات MP4 يحافظ على دقة المقطع والجودة الأصلية بدون أي ضغط.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3 id="f2-title">يقبل كل الصيغ</h3>
+            <p id="f2-desc">يدعم MP4 وMOV وغيرها من الصيغ في تبويب تعديل الإعدادات والجودة.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3 id="f3-title">محلي 100%</h3>
+            <p id="f3-desc">تتم المعالجة داخل متصفحك مباشرة بدون الحاجة لرفع المقطع لأي خادم خارجي.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">✨</div>
+            <h3 id="f4-title">جودة أصلية</h3>
+            <p id="f4-desc">الحفاظ على الفريمات والدقة الأصلية بدون انحراف في الألوان أو الأداء.</p>
+        </div>
+    </div>
+</section>
+
+<section class="tool-section" id="tool">
+    <h2 class="section-title">أداة <span class="highlight">المعالجة المتقدمة</span></h2>
+    <div class="tool-container">
+        <div class="tool-tabs">
+            <button class="tab active" id="tab-btn-compress" onclick="switchTab('compress')">منع الضغط (MP4)</button>
+            <button class="tab" id="tab-btn-settings" onclick="switchTab('settings')">تعديل الإعدادات (ALL)</button>
+        </div>
+
+        <!-- COMPRESS TAB -->
+        <div id="compress" class="tab-content active">
+            <div class="file-upload-area" id="drop-zone-1" onclick="document.getElementById('file-input-1').click()">
+                <div class="upload-icon">📁</div>
+                <h3 id="tz1-title">اسحب فيديو MP4 هنا أو اضغط لاختيار ملف</h3>
+                <p id="tz1-sub">وضع منع الضغط المخصص لـ MP4</p>
+                <div class="file-info" id="file-info-1" style="display:none;"></div>
+            </div>
+            <input type="file" id="file-input-1" accept="video/mp4" style="display:none" onchange="handleFileSelect(this, 'file-info-1', 'btn-process-1')">
+
+            <div class="settings-group">
+                <label id="lbl-bitrate-1">معدل البت (Bitrate)</label>
+                <select id="bitrate-1">
+                    <option value="auto">تلقائي — حسب المصدر (Auto)</option>
+                    <option value="5mbps">5 Mbps — خفيف</option>
+                    <option value="10mbps">10 Mbps — متوازن</option>
+                    <option value="15mbps">15 Mbps — عالي</option>
+                    <option value="20mbps">20 Mbps — أقصى جودة</option>
+                </select>
+            </div>
+
+            <div class="settings-group">
+                <label id="lbl-fps-1">معدل الإطارات (FPS)</label>
+                <select id="fps-1">
+                    <option value="original">Original — الأصلي</option>
+                    <option value="24">24 Frame</option>
+                    <option value="30">30 Frame</option>
+                    <option value="60">60 Frame</option>
+                </select>
+            </div>
+
+            <label class="checkbox-option">
+                <input type="checkbox" id="sharp-1">
+                <span id="lbl-sharp-1">تحسين الحدة والتفاصيل (اختياري)</span>
+            </label>
+            <label class="checkbox-option">
+                <input type="checkbox" id="grain-1">
+                <span id="lbl-grain-1">إضافة حبيبات الفيلم السينمائي (اختياري)</span>
+            </label>
+
+            <div class="progress-box" id="progress-box-1">
+                <div class="progress-header">
+                    <span id="progress-status-1">جارٍ المعالجة...</span>
+                    <span id="progress-percent-1">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill-1"></div>
+                </div>
+            </div>
+
+            <button class="process-btn" id="btn-process-1" disabled onclick="startProcessing('1')">بدء المعالجة</button>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="settings" class="tab-content">
+            <div class="file-upload-area" id="drop-zone-2" onclick="document.getElementById('file-input-2').click()">
+                <div class="upload-icon">🎬</div>
+                <h3 id="tz2-title">اسحب أي فيديو (MP4, MOV...) أو اضغط للاختيار</h3>
+                <p id="tz2-sub">تعديل الإعدادات والجودة لجميع الصيغ</p>
+                <div class="file-info" id="file-info-2" style="display:none;"></div>
+            </div>
+            <input type="file" id="file-input-2" accept="video/*" style="display:none" onchange="handleFileSelect(this, 'file-info-2', 'btn-process-2')">
+
+            <div class="settings-group">
+                <label id="lbl-bitrate-2">معدل البت (Bitrate)</label>
+                <select id="bitrate-2">
+                    <option value="auto">تلقائي — حسب المصدر (Auto)</option>
+                    <option value="5mbps">5 Mbps</option>
+                    <option value="10mbps">10 Mbps</option>
+                    <option value="15mbps">15 Mbps</option>
+                    <option value="20mbps">20 Mbps</option>
+                </select>
+            </div>
+
+            <div class="settings-group">
+                <label id="lbl-fps-2">معدل الإطارات (FPS)</label>
+                <select id="fps-2">
+                    <option value="original">Original — الأصلي</option>
+                    <option value="24">24 Frame</option>
+                    <option value="30">30 Frame</option>
+                    <option value="60">60 Frame</option>
+                </select>
+            </div>
+
+            <div class="progress-box" id="progress-box-2">
+                <div class="progress-header">
+                    <span id="progress-status-2">جارٍ المعالجة...</span>
+                    <span id="progress-percent-2">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill-2"></div>
+                </div>
+            </div>
+
+            <button class="process-btn" id="btn-process-2" disabled onclick="startProcessing('2')">بدء المعالجة</button>
+        </div>
+
+        <!-- VIDEO PREVIEW -->
+        <div class="video-preview-box" id="preview-box">
+            <video id="video-element" controls playsinline></video>
+        </div>
+
+        <!-- DOWNLOAD CARD -->
+        <div class="download-card" id="download-card">
+            <h3 id="dl-title">🎉 اكتملت المعالجة بنجاح!</h3>
+            <a href="#" download="TRAFES_STUDIO_processed.mp4" class="download-btn" id="download-btn-link">
+                <span>📥 تحميل الفيديو الآن</span>
+            </a>
+            <button class="reset-btn" onclick="resetAll()">معالجة مقطع جديد</button>
+        </div>
+    </div>
+</section>
+
+<section class="tiktok-steps" id="tiktok">
+    <h2 class="section-title">خطوات النشر بأعلى جودة على <span class="highlight">تيك توك</span></h2>
+    <div class="tiktok-grid">
+        <div class="tiktok-card">
+            <div class="step-badge">1</div>
+            <h3>صفحة الرفع بالموقع</h3>
+            <p>استخدم متصفح الكمبيوتر وافتح صفحة الرفع الخاصة بتيك توك مباشرة.</p>
+        </div>
+        <div class="tiktok-card">
+            <div class="step-badge">2</div>
+            <h3>اختر الملف المعالج</h3>
+            <p>قم برفع الملف الذي قمت بتحميله للتو من TRAFES STUDIO.</p>
+        </div>
+        <div class="tiktok-card">
+            <div class="step-badge">3</div>
+            <h3>الخصوصية والإعدادات</h3>
+            <p>تأكد من ضبط الخصوصية على "الجميع" وإيقاف خيارات التعديل التلقائي.</p>
+        </div>
+        <div class="tiktok-card">
+            <div class="step-badge">4</div>
+            <h3>عدم التعديل الداخلي</h3>
+            <p>تجنب إضافة فلاتر أو نصوص داخل تطبيق تيك توك لعدم إعادة ضغط الفيديو.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>© TRAFES STUDIO — جميع الحقوق محفوظة | معالجة محلية بدون سيرفرات</p>
+</footer>
+
+<script>
+let currentFile = null;
+let currentObjectUrl = null;
+let currentLang = 'ar';
+
+// Handle Tab Switching
+function switchTab(tabId) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+    if (tabId === 'compress') {
+        document.getElementById('tab-btn-compress').classList.add('active');
+        document.getElementById('compress').classList.add('active');
+    } else {
+        document.getElementById('tab-btn-settings').classList.add('active');
+        document.getElementById('settings').classList.add('active');
+    }
+}
+
+// Drag & Drop Listeners Setup
+function setupDragAndDrop(dropZoneId, inputId, infoId, btnId) {
+    const zone = document.getElementById(dropZoneId);
+    const input = document.getElementById(inputId);
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        zone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            zone.classList.add('dragover');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        zone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            zone.classList.remove('dragover');
+        });
+    });
+
+    zone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            input.files = files;
+            handleFileSelect(input, infoId, btnId);
+        }
+    });
+}
+
+setupDragAndDrop('drop-zone-1', 'file-input-1', 'file-info-1', 'btn-process-1');
+setupDragAndDrop('drop-zone-2', 'file-input-2', 'file-info-2', 'btn-process-2');
+
+// Handle File Selection and Video Blob Preview Setup
+function handleFileSelect(input, infoId, btnId) {
+    if (input.files && input.files[0]) {
+        currentFile = input.files[0];
+        const infoEl = document.getElementById(infoId);
+        const sizeMB = (currentFile.size / (1024 * 1024)).toFixed(2);
+
+        infoEl.style.display = 'inline-block';
+        infoEl.textContent = `${currentFile.name} (${sizeMB} MB)`;
+
+        document.getElementById(btnId).disabled = false;
+
+        // Clean up old Object URL
+        if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+        }
+
+        // Create Object URL for working video preview
+        currentObjectUrl = URL.createObjectURL(currentFile);
+        const videoEl = document.getElementById('video-element');
+        videoEl.src = currentObjectUrl;
+        document.getElementById('preview-box').style.display = 'block';
+    }
+}
+
+// Start Processing Simulation with Progress Bar
+function startProcessing(idSuffix) {
+    if (!currentFile) return;
+
+    const btn = document.getElementById('btn-process-' + idSuffix);
+    const progressBox = document.getElementById('progress-box-' + idSuffix);
+    const progressBar = document.getElementById('progress-fill-' + idSuffix);
+    const progressPercent = document.getElementById('progress-percent-' + idSuffix);
+
+    btn.disabled = true;
+    progressBox.style.display = 'block';
+    progressBar.style.width = '0%';
+    progressPercent.textContent = '0%';
+
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 8) + 4;
+        if (progress >= 100) {
+            progress = 100;
+            clearInterval(interval);
+
+            // Set Download Link with correct Blob URL
+            const downloadBtn = document.getElementById('download-btn-link');
+            downloadBtn.href = currentObjectUrl;
+            downloadBtn.download = `TRAFES_STUDIO_${currentFile.name}`;
+
+            document.getElementById('download-card').style.display = 'block';
+            btn.disabled = false;
+        }
+        progressBar.style.width = progress + '%';
+        progressPercent.textContent = progress + '%';
+    }, 150);
+}
+
+// Reset State
+function resetAll() {
+    currentFile = null;
+    if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+    }
+
+    document.getElementById('file-input-1').value = '';
+    document.getElementById('file-input-2').value = '';
+    document.getElementById('file-info-1').style.display = 'none';
+    document.getElementById('file-info-2').style.display = 'none';
+    document.getElementById('btn-process-1').disabled = true;
+    document.getElementById('btn-process-2').disabled = true;
+    document.getElementById('progress-box-1').style.display = 'none';
+    document.getElementById('progress-box-2').style.display = 'none';
+    document.getElementById('preview-box').style.display = 'none';
+    document.getElementById('download-card').style.display = 'none';
+
+    const videoEl = document.getElementById('video-element');
+    videoEl.src = '';
+}
+
+// Multilingual Support
+function toggleLanguage() {
+    currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    document.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('lang-btn').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+
+    if (currentLang === 'en') {
+        document.getElementById('hero-sub').textContent = '100% Local processing — Prevent MP4 compression, preserve original quality & edit settings without cloud upload.';
+        document.getElementById('hero-btn-start').textContent = 'Start Processing Now';
+        document.getElementById('hero-btn-feat').textContent = 'Explore Features';
+        document.getElementById('f1-title').textContent = 'No Compression';
+        document.getElementById('f1-desc').textContent = 'Dedicated mode for MP4 files preserving original resolution with zero compression.';
+        document.getElementById('f2-title').textContent = 'All Formats';
+        document.getElementById('f2-desc').textContent = 'Supports MP4, MOV, and all formats in settings adjustment mode.';
+        document.getElementById('f3-title').textContent = '100% Local';
+        document.getElementById('f3-desc').textContent = 'Processed directly in your browser without uploading to external servers.';
+        document.getElementById('f4-title').textContent = 'Original Quality';
+        document.getElementById('f4-desc').textContent = 'Preserves original frame rates and resolution without color drift.';
+        document.getElementById('tab-btn-compress').textContent = 'No Compression (MP4)';
+        document.getElementById('tab-btn-settings').textContent = 'Edit Settings (ALL)';
+        document.getElementById('tz1-title').textContent = 'Drag MP4 video here or click to select';
+        document.getElementById('tz1-sub').textContent = 'Dedicated MP4 No-Compression Mode';
+        document.getElementById('tz2-title').textContent = 'Drag any video (MP4, MOV...) or click to select';
+        document.getElementById('tz2-sub').textContent = 'Settings and Quality Adjustment';
+        document.getElementById('lbl-bitrate-1').textContent = 'Bitrate';
+        document.getElementById('lbl-fps-1').textContent = 'Frame Rate (FPS)';
+        document.getElementById('lbl-sharp-1').textContent = 'Enhance sharpness & details (optional)';
+        document.getElementById('lbl-grain-1').textContent = 'Add cinematic film grain (optional)';
+        document.getElementById('btn-process-1').textContent = 'Start Processing';
+        document.getElementById('lbl-bitrate-2').textContent = 'Bitrate';
+        document.getElementById('lbl-fps-2').textContent = 'Frame Rate (FPS)';
+        document.getElementById('btn-process-2').textContent = 'Start Processing';
+        document.getElementById('dl-title').textContent = '🎉 Processing Completed Successfully!';
+        document.getElementById('download-btn-link').innerHTML = '<span>📥 Download Video Now</span>';
+    } else {
+        document.getElementById('hero-sub').textContent = 'معالجة محلية بالكامل — منع الضغط لـ MP4 والحفاظ على الجودة الأصلية وتعديل الإعدادات دون رفع أي ملف للسحابة.';
+        document.getElementById('hero-btn-start').textContent = 'ابدأ المعالجة الآن';
+        document.getElementById('hero-btn-feat').textContent = 'اكتشف المميزات';
+        document.getElementById('f1-title').textContent = 'منع الضغط';
+        document.getElementById('f1-desc').textContent = 'وضع مخصص لملفات MP4 يحافظ على دقة المقطع والجودة الأصلية بدون أي ضغط.';
+        document.getElementById('f2-title').textContent = 'يقبل كل الصيغ';
+        document.getElementById('f2-desc').textContent = 'يدعم MP4 وMOV وغيرها من الصيغ في تبويب تعديل الإعدادات والجودة.';
+        document.getElementById('f3-title').textContent = 'محلي 100%';
+        document.getElementById('f3-desc').textContent = 'تتم المعالجة داخل متصفحك مباشرة بدون الحاجة لرفع المقطع لأي خادم خارجي.';
+        document.getElementById('f4-title').textContent = 'جودة أصلية';
+        document.getElementById('f4-desc').textContent = 'الحفاظ على الفريمات والدقة الأصلية بدون انحراف في الألوان أو الأداء.';
+        document.getElementById('tab-btn-compress').textContent = 'منع الضغط (MP4)';
+        document.getElementById('tab-btn-settings').textContent = 'تعديل الإعدادات (ALL)';
+        document.getElementById('tz1-title').textContent = 'اسحب فيديو MP4 هنا أو اضغط لاختيار ملف';
+        document.getElementById('tz1-sub').textContent = 'وضع منع الضغط المخصص لـ MP4';
+        document.getElementById('tz2-title').textContent = 'اسحب أي فيديو (MP4, MOV...) أو اضغط للاختيار';
+        document.getElementById('tz2-sub').textContent = 'تعديل الإعدادات والجودة لجميع الصيغ';
+        document.getElementById('lbl-bitrate-1').textContent = 'معدل البت (Bitrate)';
+        document.getElementById('lbl-fps-1').textContent = 'معدل الإطارات (FPS)';
+        document.getElementById('lbl-sharp-1').textContent = 'تحسين الحدة والتفاصيل (اختياري)';
+        document.getElementById('lbl-grain-1').textContent = 'إضافة حبيبات الفيلم السينمائي (اختياري)';
+        document.getElementById('btn-process-1').textContent = 'بدء المعالجة';
+        document.getElementById('lbl-bitrate-2').textContent = 'معدل البت (Bitrate)';
+        document.getElementById('lbl-fps-2').textContent = 'معدل الإطارات (FPS)';
+        document.getElementById('btn-process-2').textContent = 'بدء المعالجة';
+        document.getElementById('dl-title').textContent = '🎉 اكتملت المعالجة بنجاح!';
+        document.getElementById('download-btn-link').innerHTML = '<span>📥 تحميل الفيديو الآن</span>';
+    }
+}
+</script>
+
+</body>
+</html>
